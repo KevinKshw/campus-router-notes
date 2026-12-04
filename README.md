@@ -15,6 +15,7 @@
 | [01 · PassWall + AdGuard DNS 链路](docs/01-passwall-adguard-dns.md) | 分流架构、自环陷阱、节点域名鸡生蛋 |
 | [02 · AdGuard Home](docs/02-adguard-home.md) | 安装、端口、密码重置、故障演练 |
 | [03 · devlimit 设备限速](docs/03-devlimit-plugin.md) | 自研 LuCI 插件（nft + 关 NSS offload） |
+| [插件清单](plugins/README.md) | 每个插件的作用、依赖、易 Bug 点 |
 | [04 · 校园网反共享检测](docs/04-ttl-and-anti-detection.md) | TTL 统一、主机名、WAN 侧服务清理 |
 | [05 · 故障排查](docs/05-troubleshooting.md) | 7 次断网事故的现场与恢复步骤 |
 

@@ -67,6 +67,7 @@ docs/
   04-ttl-and-anti-detection.md 校园网反共享检测
   05-troubleshooting.md       所有踩过的坑与恢复步骤
 plugins/
+  README.md                   插件速查表：作用 / 依赖 / 易 Bug 点
   luci-app-devlimit/          可直接 scp 到 / 的小插件
 scripts/
   backup.sh  restore.sh  diag.sh
