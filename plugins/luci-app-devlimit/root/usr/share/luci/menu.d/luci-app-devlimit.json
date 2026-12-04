@@ -1,0 +1,14 @@
+{
+	"admin/network/devlimit": {
+		"title": "设备限速",
+		"order": 60,
+		"action": {
+			"type": "view",
+			"path": "devlimit"
+		},
+		"depends": {
+			"acl": [ "luci-app-devlimit" ],
+			"uci": { "devlimit": true }
+		}
+	}
+}

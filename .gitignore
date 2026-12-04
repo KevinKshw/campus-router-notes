@@ -1,0 +1,19 @@
+# 敏感文件一律不进仓库
+secrets/
+*.bak
+*.bak.*
+*.ipk
+*password*
+*uuid*
+passwall_config*
+backup-*/
+*.tar.gz
+!scripts/*.tar.gz
+
+# 编辑器 / 系统
+*.swp
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+CON

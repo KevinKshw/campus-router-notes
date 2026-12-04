@@ -1,0 +1,73 @@
+#!/bin/sh
+# devlimit — per-device hard bandwidth limiter (nft limit-rate throttle + ECM awareness)
+# config: uci devlimit.global.enabled / devlimit.<name>.{ip,down_mbps,up_mbps,name}
+# when any limit active -> stop ECM IPv4 hw offload (rules must see packets in CPU path)
+# when none active      -> restore ECM for full NSS speed
+
+CONF=devlimit
+ECM_STOP=/sys/kernel/debug/ecm/front_end_ipv4_stop
+
+get() { uci -q get $CONF.$1 2>/dev/null; }
+
+ecm_set() { # $1 = 0|1
+    [ -w "$ECM_STOP" ] || return 0
+    echo "$1" > "$ECM_STOP" 2>/dev/null
+}
+
+apply_rules() {
+    nft add table inet devlimit 2>/dev/null
+    if ! nft list chain inet devlimit dl >/dev/null 2>&1; then
+        nft add chain inet devlimit dl "{ type filter hook forward priority 0 \; policy accept \; }"
+    fi
+    nft flush chain inet devlimit dl
+
+    local any=0
+    for sec in $(uci -q show $CONF 2>/dev/null | sed -n 's/^devlimit\.\([a-zA-Z0-9_]*\)\.ip=.*/\1/p'); do
+        ip=$(uci -q get $CONF.$sec.ip)
+        down=$(uci -q get $CONF.$sec.down_mbps)
+        up=$(uci -q get $CONF.$sec.up_mbps)
+        en=$(uci -q get $CONF.$sec.enabled)
+        [ "$en" = "0" ] && continue
+        [ -z "$ip" ] && continue
+        down=${down:-20}; up=${up:-4}
+        d=$((down*1000000)); u=$((up*1000000))
+        nft add rule inet devlimit dl ip daddr $ip counter limit rate ${d}bytes/second burst 2 mbytes accept
+        nft add rule inet devlimit dl ip daddr $ip counter drop
+        nft add rule inet devlimit dl ip saddr $ip counter limit rate ${u}bytes/second burst 1 mbytes accept
+        nft add rule inet devlimit dl ip saddr $ip counter drop
+        any=1
+    done
+
+    if [ "$any" = 1 ]; then
+        ecm_set 1
+    else
+        ecm_set 0
+    fi
+    echo "$any"
+}
+
+status() {
+    enabled=$(get global.enabled); [ -z "$enabled" ] && enabled=1
+    count=$(uci -q show $CONF 2>/dev/null | grep -c '\.ip=')
+    ecm=$(cat $ECM_STOP 2>/dev/null || echo na)
+    if [ "$count" -gt 0 ] && [ "$enabled" = 1 ]; then
+        echo active
+    else
+        echo inactive
+    fi
+    echo "entries=$count ecm_ipv4_stop=$ecm"
+    nft -t list chain inet devlimit dl 2>/dev/null | grep -E 'ip (s|d)addr' | sed 's/counter.*//'
+}
+
+case "$1" in
+    apply)
+        [ "$(get global.enabled)" = "0" ] && { nft flush chain inet devlimit dl 2>/dev/null; ecm_set 0; echo 0; exit 0; }
+        apply_rules ;;
+    status) status ;;
+    stop)
+        nft flush chain inet devlimit dl 2>/dev/null
+        ecm_set 0
+        echo stopped ;;
+    *)
+        echo "usage: devlimit apply|status|stop"; exit 1 ;;
+esac

@@ -1,0 +1,21 @@
+{
+	"luci-app-devlimit": {
+		"description": "Grant UCI and devlimit exec access for luci-app-devlimit",
+		"read": {
+			"uci": [ "devlimit" ],
+			"ubus": {
+				"luci-rpc": [ "getHostHints" ]
+			},
+			"file": {
+				"/usr/sbin/devlimit status": [ "exec" ]
+			}
+		},
+		"write": {
+			"uci": [ "devlimit" ],
+			"file": {
+				"/usr/sbin/devlimit apply": [ "exec" ],
+				"/usr/sbin/devlimit stop": [ "exec" ]
+			}
+		}
+	}
+}

@@ -1,0 +1,10 @@
+config global 'global'
+	option enabled '1'
+
+# example: per-device cap (edit or add via LuCI page)
+config rule 'example'
+	option name 'guest'
+	option ip '192.168.1.100'
+	option down_mbps '20'
+	option up_mbps '4'
+	option enabled '1'
